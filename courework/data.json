@@ -7,7 +7,7 @@
       "desc": "切角底座 · 多边形编辑 · 镜像复制",
       "modelUrl": "models/sofa.glb",
       "wireUrl": "models/sofa_wire.glb", 
-      "sourceUrl": "file/沙发.max",
+      "sourceUrl": "file/个性沙发.max",
       "details": [
         {
           "step": "制作要点",
@@ -37,7 +37,7 @@
       "title": "鼠标键盘显示屏",
       "icon": "🖥️",
       "desc": "多边形建模 · 挤出 · 倒角缩放",
-      "sourceUrl": "file/老鼠标重生.max",
+      "sourceUrl": "file/三件套.max",
       "details": [
         {
           "step": "制作过程",

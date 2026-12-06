@@ -4,219 +4,119 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>林思涵的个人网站</title>
+  
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js"></script>
+
   <style>
-    /* --- 全局毛玻璃黄色可爱背景 --- */
     body {
-      margin: 0;
-      padding: 0;
-      font-family: 'Inter', -apple-system, 'Segoe UI', Roboto, sans-serif;
+      margin: 0; padding: 0; font-family: 'Inter', -apple-system, 'Segoe UI', Roboto, sans-serif;
       background: linear-gradient(135deg, #FFFDE7 0%, #FFF59D 50%, #FFE082 100%);
-      background-attachment: fixed;
-      min-height: 100vh;
-      color: #4E342E;
-      overflow-x: hidden;
+      background-attachment: fixed; min-height: 100vh; color: #4E342E; overflow-x: hidden;
     }
-
     .glass-overlay {
-      position: fixed;
-      top: 0; left: 0; right: 0; bottom: 0;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      background: rgba(255, 255, 255, 0.2);
-      z-index: -2;
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      background: rgba(255, 255, 255, 0.2); z-index: -2;
     }
+    .ice-cream-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; overflow: hidden; }
+    .ice-cream { position: absolute; top: -50px; font-size: 2.5rem; opacity: 0.25; animation: fall linear infinite; }
+    @keyframes fall { 0% { transform: translateY(-50px) rotate(0deg); } 100% { transform: translateY(105vh) rotate(360deg); } }
 
-    .ice-cream-bg {
-      position: fixed;
-      top: 0; left: 0; width: 100%; height: 100%;
-      pointer-events: none;
-      z-index: -1;
-      overflow: hidden;
-    }
-    .ice-cream {
-      position: absolute;
-      top: -50px;
-      font-size: 2.5rem;
-      opacity: 0.25;
-      animation: fall linear infinite;
-    }
-    @keyframes fall {
-      0% { transform: translateY(-50px) rotate(0deg); }
-      100% { transform: translateY(105vh) rotate(360deg); }
-    }
-
-    .container {
-      max-width: 900px;
-      margin: 0 auto;
-      padding: 3rem 1.5rem;
-      position: relative;
-      z-index: 1;
-    }
-
+    .container { max-width: 1400px; margin: 0 auto; padding: 2rem; position: relative; z-index: 1; display: flex; flex-direction: column; min-height: 100vh; }
     .profile-card {
-      background: #FFFFFF;
-      border-radius: 24px;
-      padding: 2.5rem;
-      display: flex;
-      align-items: center;
-      box-shadow: 0 10px 30px rgba(200, 150, 0, 0.15);
-      margin-bottom: 3rem;
-      border: 2px solid #FFF9C4;
+      background: #FFFFFF; border-radius: 24px; padding: 1.5rem 2rem; display: flex; align-items: center;
+      box-shadow: 0 10px 30px rgba(200, 150, 0, 0.15); margin-bottom: 2rem; border: 2px solid #FFF9C4;
     }
+    .avatar { width: 100px; height: 100px; border-radius: 50%; overflow: hidden; border: 4px solid #FFF59D; margin-right: 2rem; flex-shrink: 0; }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; object-position: center 25%; transform: scale(1.2); }
+    .info h1 { margin: 0 0 0.5rem 0; font-size: 1.5rem; color: #3E2723; }
+    .info .bio { font-size: 0.9rem; color: #A1887F; background: #FFFDE7; padding: 0.3rem 1rem; border-radius: 20px; }
 
-    .avatar {
-      width: 140px;
-      height: 140px;
-      border-radius: 50%;
-      overflow: hidden;
-      border: 5px solid #FFF59D;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-      flex-shrink: 0;
-      margin-right: 2.5rem;
-      background: #f0f0f0;
-      display: flex;
-      justify-content: center;
-      align-items: center;
+    .dashboard { display: flex; gap: 2rem; flex: 1; }
+    .sidebar {
+      width: 300px; flex-shrink: 0; background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(10px);
+      border-radius: 20px; padding: 1.5rem; box-shadow: 0 6px 20px rgba(200, 150, 0, 0.1);
+      border: 2px solid #FFF9C4; max-height: calc(100vh - 250px); overflow-y: auto;
     }
-    .avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center 25%; 
-      transform: scale(1.2);
+    .sidebar h2 { text-align: center; color: #5D4037; font-size: 1.2rem; margin-top: 0; }
+    .menu-item {
+      display: flex; align-items: center; padding: 1rem; margin-bottom: 0.8rem; background: #FFFFFF;
+      border-radius: 12px; cursor: pointer; transition: all 0.3s; border: 2px solid transparent;
     }
+    .menu-item:hover { transform: translateX(5px); border-color: #FFE082; }
+    .menu-item.active { background: #FFF59D; border-color: #FFB300; box-shadow: 0 4px 10px rgba(255, 179, 0, 0.2); }
+    .menu-item .icon { font-size: 1.5rem; margin-right: 1rem; }
+    .menu-item .title { font-weight: bold; color: #3E2723; flex: 1; }
 
-    .info h1 {
-      margin: 0 0 0.5rem 0;
-      font-size: 1.8rem;
-      color: #3E2723;
+    .main-content {
+      flex: 1; background: #FFFFFF; border-radius: 20px; padding: 2rem;
+      box-shadow: 0 6px 20px rgba(200, 150, 0, 0.1); border: 2px solid #FFF9C4;
+      overflow-y: auto; max-height: calc(100vh - 250px); position: relative;
     }
-    .info h1 span {
-      font-size: 1.2rem;
-      color: #8D6E63;
-      font-weight: 500;
-      margin-left: 0.5rem;
-    }
-    .info .class-name {
-      margin: 0 0 1rem 0;
-      font-size: 1.1rem;
-      color: #795548;
-      font-weight: 500;
-    }
-    .info .bio {
-      margin: 0;
-      font-size: 0.95rem;
-      color: #A1887F;
-      background: #FFFDE7;
-      display: inline-block;
-      padding: 0.4rem 1rem;
-      border-radius: 20px;
-    }
+    .empty-state { display: flex; justify-content: center; align-items: center; height: 100%; color: #A1887F; font-size: 1.2rem; flex-direction: column; }
+    .detail-header h2 { font-size: 2rem; color: #3E2723; margin: 0 0 1rem 0; border-bottom: 2px dashed #FFE082; padding-bottom: 1rem; }
 
-    .section-title {
-      text-align: center;
-      color: #5D4037;
-      margin-bottom: 1.5rem;
-      font-size: 1.5rem;
-      letter-spacing: 2px;
+    /* 顶部固定下载按钮 */
+    .download-btn-top {
+      position: absolute; top: 2rem; right: 2rem; z-index: 10;
+      background: #FFFFFF; border: 1px solid #ccc; padding: 8px 16px;
+      border-radius: 20px; cursor: pointer; font-weight: bold; color: #333;
+      text-decoration: none; font-size: 0.9rem; box-shadow: 0 2px 5px rgba(0,0,0,0.1); transition: 0.2s;
     }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 1.5rem;
-    }
-    .card {
-      background: #FFFFFF;
-      border-radius: 20px;
-      padding: 2rem;
-      cursor: pointer;
-      box-shadow: 0 6px 20px rgba(200, 150, 0, 0.1);
-      transition: transform 0.2s, box-shadow 0.2s;
-      border: 2px solid transparent;
-      text-decoration: none;
-      color: inherit;
-      display: block;
-    }
-    .card:hover {
-      transform: translateY(-5px);
-      box-shadow: 0 12px 25px rgba(200, 150, 0, 0.2);
-      border-color: #FFE082;
-    }
-    .card .icon {
-      font-size: 2.5rem;
-      margin-bottom: 1rem;
-    }
-    .card h3 {
-      margin: 0 0 0.5rem 0;
-      font-size: 1.3rem;
-      color: #3E2723;
-    }
-    .card p {
-      margin: 0;
-      color: #8D6E63;
-      font-size: 0.9rem;
-    }
+    .download-btn-top:hover { background: #FFF59D; }
+    .no-source { cursor: default; color: #999; background: #f0f0f0; border-color: #ddd; }
+    .no-source:hover { background: #f0f0f0; }
 
-    .back-btn {
-      display: inline-block;
-      margin-bottom: 2rem;
-      padding: 0.6rem 1.5rem;
-      background: #FFFFFF;
-      color: #5D4037;
-      text-decoration: none;
-      border-radius: 30px;
-      font-weight: bold;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
-      transition: 0.2s;
+    /* 3D 模型区域 */
+    .model-container {
+      width: 100%; height: 450px; background: #F5F5F5; border-radius: 16px;
+      margin-bottom: 2rem; position: relative; overflow: hidden; border: 1px solid #E0E0E0;
     }
-    .back-btn:hover {
-      background: #FFF9C4;
+    .model-viewer-layered {
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+      transition: opacity 0.3s;
     }
-    .detail-header {
-      text-align: center;
-      margin-bottom: 2rem;
+    #wireframe-layer { opacity: 0; pointer-events: none; }
+
+    .toggle-wireframe-btn {
+      position: absolute; bottom: 15px; left: 15px; z-index: 10;
+      background: rgba(255, 255, 255, 0.9); border: 1px solid #ccc; padding: 8px 16px;
+      border-radius: 20px; cursor: pointer; font-weight: bold; color: #333;
+      font-size: 0.9rem; box-shadow: 0 2px 5px rgba(0,0,0,0.1); transition: 0.2s;
     }
-    .detail-header h2 {
-      font-size: 2rem;
-      color: #3E2723;
-      margin: 0 0 0.5rem 0;
+    .toggle-wireframe-btn.active { background: #FFB300; color: #FFFFFF; border-color: #E65100; }
+
+    /* 轮播图区域 */
+    .carousel-container {
+      width: 100%; height: 450px; background: #F5F5F5; border-radius: 16px;
+      margin-bottom: 2rem; position: relative; overflow: hidden; border: 1px solid #E0E0E0;
     }
-    .detail-section {
-      background: #FFFFFF;
-      border-radius: 20px;
-      padding: 2rem;
-      margin-bottom: 1.5rem;
-      box-shadow: 0 6px 20px rgba(200, 150, 0, 0.1);
+    .carousel-img {
+      width: 100%; height: 100%; object-fit: contain; position: absolute; top: 0; left: 0;
+      opacity: 0; transition: opacity 0.5s ease-in-out; z-index: 1;
     }
-    .detail-section h4 {
-      color: #E65100;
-      font-size: 1.2rem;
-      margin: 0 0 1rem 0;
-      border-left: 4px solid #FFB300;
-      padding-left: 10px;
+    .carousel-img.active { opacity: 1; z-index: 2; }
+    
+    /* 轮播图左右按键 */
+    .carousel-btn {
+      position: absolute; top: 50%; transform: translateY(-50%); z-index: 10;
+      background: rgba(255,255,255,0.7); border: none; font-size: 2rem; padding: 10px;
+      cursor: pointer; color: #333; border-radius: 50%; transition: 0.2s; user-select: none;
     }
-    .detail-section p {
-      color: #5D4037;
-      line-height: 1.6;
-      margin-bottom: 1rem;
-    }
-    .detail-img {
-      max-width: 100%;
-      border-radius: 12px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-      margin-top: 1rem;
-      display: block;
-    }
-    .img-name {
-      font-size: 0.8rem;
-      color: #A1887F;
-      text-align: center;
-      margin-top: 0.5rem;
-    }
-    .hidden { display: none !important; }
-    @media (max-width: 600px) {
-      .profile-card { flex-direction: column; text-align: center; padding: 2rem 1.5rem; }
-      .avatar { margin-right: 0; margin-bottom: 1.5rem; }
+    .carousel-btn:hover { background: rgba(255,255,255,1); }
+    .prev-btn { left: 10px; }
+    .next-btn { right: 10px; }
+
+    /* 图文详情 */
+    .detail-section { background: #FFFDE7; border-radius: 16px; padding: 1.5rem; margin-bottom: 1.5rem; }
+    .detail-section h4 { color: #E65100; margin: 0 0 1rem 0; border-left: 4px solid #FFB300; padding-left: 10px; }
+    .detail-img { max-width: 100%; border-radius: 12px; margin-top: 1rem; display: block; }
+    .img-name { font-size: 0.8rem; color: #A1887F; text-align: center; margin-top: 0.5rem; }
+
+    @media (max-width: 900px) {
+      .dashboard { flex-direction: column; }
+      .sidebar { width: 100%; max-height: 300px; }
+      .main-content { max-height: none; padding-top: 4rem; }
     }
   </style>
 </head>
@@ -225,37 +125,28 @@
   <div class="ice-cream-bg" id="ice-cream-bg"></div>
 
   <div class="container">
-    <div id="home-view">
-      <div class="profile-card">
-        <div class="avatar">
-          <img src="头像.jpg" alt="头像" onerror="this.src='https://via.placeholder.com/150/FFF59D/5D4037?text=Avatar'">
-        </div>
-        <div class="info">
-          <h1>林思涵 <span>25120031053</span></h1>
-          <p class="class-name">数字媒体技术01班</p>
-          <p class="bio">这个人很懒</p>
-        </div>
+    <div class="profile-card">
+      <div class="avatar"><img src="头像.jpg" alt="头像" onerror="this.src='https://via.placeholder.com/150/FFF59D/5D4037?text=Avatar'"></div>
+      <div class="info">
+        <h1>林思涵 <span style="font-size: 1rem; color:#8D6E63;">25120031053</span></h1>
+        <p style="margin:0 0 0.5rem 0; color:#795548;">数字媒体技术01班</p>
+        <p class="bio">这个人很懒，啥也没写。</p>
       </div>
-
-      <h2 class="section-title">✨ 我的三维作品 ✨</h2>
-      <div class="grid" id="portfolio-grid"></div>
     </div>
 
-    <div id="detail-view" class="hidden">
-      <a href="#" class="back-btn" onclick="window.location.hash=''; return false;">← 返回首页</a>
-      <div class="detail-header">
-        <h2 id="detail-title"></h2>
+    <div class="dashboard">
+      <div class="sidebar" id="sidebar-list"><h2>✨ 作品导航 ✨</h2></div>
+      <div class="main-content" id="main-display">
+        <div class="empty-state"><div style="font-size: 3rem; margin-bottom: 1rem;">👈</div><div>请在左侧选择要查看的作品</div></div>
       </div>
-      <div id="detail-content"></div>
     </div>
   </div>
 
   <script>
+    // 冰淇淋特效
     const iceBg = document.getElementById('ice-cream-bg');
     for(let i=0; i<15; i++) {
-      let ice = document.createElement('div');
-      ice.className = 'ice-cream';
-      ice.innerText = '🍦';
+      let ice = document.createElement('div'); ice.className = 'ice-cream'; ice.innerText = '🍦';
       ice.style.left = Math.random() * 100 + '%';
       ice.style.animationDuration = (Math.random() * 10 + 10) + 's';
       ice.style.animationDelay = Math.random() * 5 + 's';
@@ -264,80 +155,168 @@
     }
 
     let siteData = {};
+    let carouselInterval = null;
+    let currentImgIndex = 0;
 
     async function loadData() {
       try {
         const response = await fetch('data.json');
         siteData = await response.json();
-        renderHome();
-        router();
-      } catch (error) {
-        console.error("数据加载失败", error);
-        document.getElementById('portfolio-grid').innerHTML = '<p style="color:red">数据加载失败，请检查 data.json</p>';
-      }
+        renderSidebar();
+        const hash = window.location.hash.substring(1);
+        if (hash) { showDetail(hash); } 
+        else if (siteData.projects.length > 0) { showDetail(siteData.projects[0].id); }
+      } catch (error) { console.error("数据加载失败", error); }
     }
 
-    function renderHome() {
-      const grid = document.getElementById('portfolio-grid');
-      grid.innerHTML = '';
+    function renderSidebar() {
+      const sidebar = document.getElementById('sidebar-list');
+      sidebar.innerHTML = '<h2>✨ 作品导航 ✨</h2>';
       siteData.projects.forEach(project => {
-        const a = document.createElement('a');
-        a.className = 'card';
-        a.href = '#' + project.id;
-        a.innerHTML = `
-          <div class="icon">${project.icon}</div>
-          <h3>${project.title}</h3>
-          <p>${project.desc}</p>
-        `;
-        grid.appendChild(a);
+        const div = document.createElement('div');
+        div.className = 'menu-item'; div.id = `menu-${project.id}`;
+        div.onclick = () => { window.location.hash = project.id; };
+        div.innerHTML = `<div class="icon">${project.icon || '📦'}</div><div class="title">${project.title}</div>`;
+        sidebar.appendChild(div);
       });
     }
 
-    function renderDetail(id) {
+    function changeSlide(step) {
+      const images = document.querySelectorAll('.carousel-img');
+      if (images.length <= 1) return;
+      images[currentImgIndex].classList.remove('active');
+      currentImgIndex = (currentImgIndex + step + images.length) % images.length;
+      images[currentImgIndex].classList.add('active');
+    }
+    window.changeSlide = changeSlide;
+
+    function showDetail(id) {
       const project = siteData.projects.find(p => p.id === id);
       if (!project) return;
 
-      document.getElementById('detail-title').innerText = project.title;
-      const content = document.getElementById('detail-content');
-      content.innerHTML = '';
+      if (carouselInterval) { clearInterval(carouselInterval); carouselInterval = null; }
 
-      project.details.forEach(section => {
-        const div = document.createElement('div');
-        div.className = 'detail-section';
-        let html = `<h4>${section.step}</h4>`;
-        section.texts.forEach(text => {
-          html += `<p>${text}</p>`;
-        });
-        if (section.images && section.images.length > 0) {
-          section.images.forEach(imgName => {
-            html += `
-              <img src="${imgName}" class="detail-img" alt="${imgName}">
-              <div class="img-name">${imgName}</div>
-            `;
-          });
-        }
-        div.innerHTML = html;
-        content.appendChild(div);
-      });
-    }
+      document.querySelectorAll('.menu-item').forEach(el => el.classList.remove('active'));
+      const activeMenu = document.getElementById(`menu-${id}`);
+      if (activeMenu) activeMenu.classList.add('active');
 
-    function router() {
-      const hash = window.location.hash.substring(1);
-      const home = document.getElementById('home-view');
-      const detail = document.getElementById('detail-view');
+      const display = document.getElementById('main-display');
+      
+      let html = `<div class="detail-header"><h2>${project.title}</h2></div>`;
 
-      if (hash && siteData.projects && siteData.projects.some(p => p.id === hash)) {
-        home.classList.add('hidden');
-        detail.classList.remove('hidden');
-        renderDetail(hash);
+      // 渲染右上角下载按钮
+      if (project.sourceUrl) {
+        html += `<a href="${project.sourceUrl}" download class="download-btn-top">📥 下载源文件</a>`;
       } else {
-        detail.classList.add('hidden');
-        home.classList.remove('hidden');
+        html += `<div class="download-btn-top no-source">📥 源文件忘记保存了</div>`;
       }
-      window.scrollTo(0, 0);
+
+      // === 渲染 3D 模型 ===
+      if (project.modelUrl) {
+        let wireUrl = project.wireUrl || project.modelUrl.replace('.glb', '_wire.glb');
+        html += `
+          <div class="model-container">
+            <model-viewer class="model-viewer-layered" id="3d-viewer-color" src="${project.modelUrl}" camera-controls auto-rotate shadow-intensity="1" environment-image="neutral"></model-viewer>
+            <model-viewer class="model-viewer-layered" id="3d-viewer-wire" src="${wireUrl}" camera-controls auto-rotate shadow-intensity="0" environment-image="neutral"></model-viewer>
+            <button id="btn-toggle" class="toggle-wireframe-btn" onclick="toggleWireframe()">🕸️ 切换线框</button>
+          </div>
+        `;
+      } 
+      // === 渲染顶部大图轮播 ===
+      else {
+        let topImages = [];
+        if (project.topImage) {
+          topImages.push(project.topImage); // 屏风这种指定了封面的
+        } else if (project.details && project.details.length > 0 && project.details[0].images && project.details[0].images.length > 0) {
+          topImages = project.details[0].images; // 鼠标键盘这种用第一组做轮播的
+        }
+
+        if (topImages.length > 0) {
+          html += `<div class="carousel-container" id="carousel-box">`;
+          topImages.forEach((img, index) => {
+            html += `<img src="${img}" class="carousel-img ${index === 0 ? 'active' : ''}">`;
+          });
+          if (topImages.length > 1) {
+            html += `<button class="carousel-btn prev-btn" onclick="changeSlide(-1)">&lt;</button>`;
+            html += `<button class="carousel-btn next-btn" onclick="changeSlide(1)">&gt;</button>`;
+          }
+          html += `</div>`;
+        }
+      }
+
+      // === 渲染下方的图文详情 ===
+      if (project.details && project.details.length > 0) {
+        project.details.forEach((section, sectionIndex) => {
+          html += `<div class="detail-section"><h4>${section.step}</h4>`;
+          
+          if (section.texts) {
+            section.texts.forEach(text => { html += `<p>${text}</p>`; });
+          }
+          
+          if (section.images && section.images.length > 0) {
+            let displayImages = section.images;
+            
+            // 如果顶部已经有轮播图了，下面就不重复显示第一组图了
+            if (sectionIndex === 0 && !project.modelUrl) {
+              if (project.topImage) {
+                // 屏风：下面显示剩下的图
+                displayImages = section.images.filter(img => img !== project.topImage);
+              } else {
+                // 鼠标键盘：下面不显示图了
+                displayImages = []; 
+              }
+            }
+
+            displayImages.forEach(imgName => {
+              html += `<img src="${imgName}" class="detail-img"><div class="img-name">${imgName}</div>`;
+            });
+          }
+          html += `</div>`;
+        });
+      }
+
+      display.innerHTML = html;
+      display.scrollTop = 0;
+
+      // 启动轮播
+      currentImgIndex = 0;
+      const topImgs = document.querySelectorAll('.carousel-img');
+      if (topImgs.length > 1) {
+        carouselInterval = setInterval(() => {
+            changeSlide(1);
+        }, 2500); 
+      }
     }
 
-    window.addEventListener('hashchange', router);
+    // 3D 模型切换
+    let isWireframe = false;
+    function toggleWireframe() {
+      const colorLayer = document.getElementById('3d-viewer-color');
+      const wireLayer = document.getElementById('3d-viewer-wire');
+      const btn = document.getElementById('btn-toggle');
+
+      isWireframe = !isWireframe;
+
+      if (isWireframe) {
+        colorLayer.style.opacity = '0';
+        colorLayer.style.pointerEvents = 'none';
+        wireLayer.style.opacity = '1';
+        wireLayer.style.pointerEvents = 'auto';
+        btn.classList.add('active');
+      } else {
+        colorLayer.style.opacity = '1';
+        colorLayer.style.pointerEvents = 'auto';
+        wireLayer.style.opacity = '0';
+        wireLayer.style.pointerEvents = 'none';
+        btn.classList.remove('active');
+      }
+    }
+    window.toggleWireframe = toggleWireframe;
+
+    window.addEventListener('hashchange', () => {
+      const hash = window.location.hash.substring(1);
+      if (hash) showDetail(hash);
+    });
     window.addEventListener('load', loadData);
   </script>
 </body>

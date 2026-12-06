@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>林思涵的个人网站</title>
   
-  <!-- 引入 3D 模型展示组件 -->
   <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js"></script>
 
   <style>
@@ -65,6 +64,8 @@
       text-decoration: none; font-size: 0.9rem; box-shadow: 0 2px 5px rgba(0,0,0,0.1); transition: 0.2s;
     }
     .download-btn-top:hover { background: #FFF59D; }
+    .no-source { cursor: default; color: #999; background: #f0f0f0; border-color: #ddd; }
+    .no-source:hover { background: #f0f0f0; }
 
     /* 3D 模型区域 */
     .model-container {
@@ -75,10 +76,8 @@
       position: absolute; top: 0; left: 0; width: 100%; height: 100%;
       transition: opacity 0.3s;
     }
-    /* 线框层默认隐藏 */
     #wireframe-layer { opacity: 0; pointer-events: none; }
 
-    /* 3D 切换按钮 */
     .toggle-wireframe-btn {
       position: absolute; bottom: 15px; left: 15px; z-index: 10;
       background: rgba(255, 255, 255, 0.9); border: 1px solid #ccc; padding: 8px 16px;
@@ -102,7 +101,7 @@
     .carousel-btn {
       position: absolute; top: 50%; transform: translateY(-50%); z-index: 10;
       background: rgba(255,255,255,0.7); border: none; font-size: 2rem; padding: 10px;
-      cursor: pointer; color: #333; border-radius: 50%; transition: 0.2s;
+      cursor: pointer; color: #333; border-radius: 50%; transition: 0.2s; user-select: none;
     }
     .carousel-btn:hover { background: rgba(255,255,255,1); }
     .prev-btn { left: 10px; }
@@ -157,6 +156,7 @@
 
     let siteData = {};
     let carouselInterval = null;
+    let currentImgIndex = 0;
 
     async function loadData() {
       try {
@@ -181,9 +181,6 @@
       });
     }
 
-    // 专门处理轮播图的函数
-    let currentImgIndex = 0;
-    let totalImgs = 0;
     function changeSlide(step) {
       const images = document.querySelectorAll('.carousel-img');
       if (images.length <= 1) return;
@@ -191,7 +188,6 @@
       currentImgIndex = (currentImgIndex + step + images.length) % images.length;
       images[currentImgIndex].classList.add('active');
     }
-    // 将切换函数暴露给全局，供按钮点击
     window.changeSlide = changeSlide;
 
     function showDetail(id) {
@@ -208,74 +204,67 @@
       
       let html = `<div class="detail-header"><h2>${project.title}</h2></div>`;
 
-      // 统一把下载按钮放在最外层右上角
+      // 渲染右上角下载按钮
       if (project.sourceUrl) {
         html += `<a href="${project.sourceUrl}" download class="download-btn-top">📥 下载源文件</a>`;
+      } else {
+        html += `<div class="download-btn-top no-source">📥 源文件忘记保存了</div>`;
       }
 
-      // === 渲染 3D 模型 (双模型重叠法) ===
+      // === 渲染 3D 模型 ===
       if (project.modelUrl) {
-        // 推断线框模型的名字，这要求你有对应的线框模型文件，如果没有，逻辑会自动隐藏线框层
-        let wireUrl = "";
-        if (project.wireUrl) {
-           wireUrl = project.wireUrl;
-        } else {
-           // 如果 JSON 里没写，自动推断一下
-           wireUrl = project.modelUrl.replace('.glb', '_wire.glb');
-        }
-
+        let wireUrl = project.wireUrl || project.modelUrl.replace('.glb', '_wire.glb');
         html += `
           <div class="model-container">
-            <!-- 彩色实体层 -->
             <model-viewer class="model-viewer-layered" id="3d-viewer-color" src="${project.modelUrl}" camera-controls auto-rotate shadow-intensity="1" environment-image="neutral"></model-viewer>
-            <!-- 线框层 (默认隐藏) -->
             <model-viewer class="model-viewer-layered" id="3d-viewer-wire" src="${wireUrl}" camera-controls auto-rotate shadow-intensity="0" environment-image="neutral"></model-viewer>
-            
-            <!-- 切换按钮 -->
             <button id="btn-toggle" class="toggle-wireframe-btn" onclick="toggleWireframe()">🕸️ 切换线框</button>
           </div>
         `;
       } 
-      // === 渲染轮播图 (如果有图片) ===
-      else if (project.details && project.details.length > 0 && project.details[0].images && project.details[0].images.length > 0) {
-        // 只有一种特殊情况：如果第一组图是室内渲染，我们只拿第一张做顶部大图
-        let topImages = project.details[0].images;
-        if (project.id === 'room') {
-            topImages = [topImages[0]]; // 只取成品图
+      // === 渲染顶部大图轮播 ===
+      else {
+        let topImages = [];
+        if (project.topImage) {
+          topImages.push(project.topImage); // 屏风这种指定了封面的
+        } else if (project.details && project.details.length > 0 && project.details[0].images && project.details[0].images.length > 0) {
+          topImages = project.details[0].images; // 鼠标键盘这种用第一组做轮播的
         }
 
-        html += `<div class="carousel-container" id="carousel-box">`;
-        topImages.forEach((img, index) => {
-          html += `<img src="${img}" class="carousel-img ${index === 0 ? 'active' : ''}">`;
-        });
-        
-        // 如果有两张及以上，加上左右切换按钮
-        if (topImages.length > 1) {
+        if (topImages.length > 0) {
+          html += `<div class="carousel-container" id="carousel-box">`;
+          topImages.forEach((img, index) => {
+            html += `<img src="${img}" class="carousel-img ${index === 0 ? 'active' : ''}">`;
+          });
+          if (topImages.length > 1) {
             html += `<button class="carousel-btn prev-btn" onclick="changeSlide(-1)">&lt;</button>`;
             html += `<button class="carousel-btn next-btn" onclick="changeSlide(1)">&gt;</button>`;
+          }
+          html += `</div>`;
         }
-        
-        html += `</div>`;
       }
 
       // === 渲染下方的图文详情 ===
       if (project.details && project.details.length > 0) {
         project.details.forEach((section, sectionIndex) => {
           html += `<div class="detail-section"><h4>${section.step}</h4>`;
+          
           if (section.texts) {
             section.texts.forEach(text => { html += `<p>${text}</p>`; });
           }
           
-          // 如果图片没有被拿去顶部做轮播，就在下面循环出来
           if (section.images && section.images.length > 0) {
             let displayImages = section.images;
-            // 特殊处理：室内渲染的成品图已经在上面了，下面只显示剩下的
-            if (project.id === 'room' && sectionIndex === 0) {
-                displayImages = section.images.slice(1);
-            } 
-            // 特殊处理：如果上面已经做了轮播，下面就不重复显示了
-            else if (!project.modelUrl && sectionIndex === 0) {
+            
+            // 如果顶部已经有轮播图了，下面就不重复显示第一组图了
+            if (sectionIndex === 0 && !project.modelUrl) {
+              if (project.topImage) {
+                // 屏风：下面显示剩下的图
+                displayImages = section.images.filter(img => img !== project.topImage);
+              } else {
+                // 鼠标键盘：下面不显示图了
                 displayImages = []; 
+              }
             }
 
             displayImages.forEach(imgName => {
@@ -289,28 +278,22 @@
       display.innerHTML = html;
       display.scrollTop = 0;
 
-      // 启动轮播图定时器
+      // 启动轮播
       currentImgIndex = 0;
       const topImgs = document.querySelectorAll('.carousel-img');
-      totalImgs = topImgs.length;
-      if (totalImgs > 1) {
+      if (topImgs.length > 1) {
         carouselInterval = setInterval(() => {
             changeSlide(1);
         }, 2500); 
       }
     }
 
-    // --- 双模型切换逻辑 ---
+    // 3D 模型切换
     let isWireframe = false;
     function toggleWireframe() {
       const colorLayer = document.getElementById('3d-viewer-color');
       const wireLayer = document.getElementById('3d-viewer-wire');
       const btn = document.getElementById('btn-toggle');
-      
-      if (!wireLayer.src || wireLayer.src.includes('_wire.glb')) {
-          // 如果找不到对应的线框模型，提示一下（以后你导出了线框模型就不提示了）
-          console.warn("未找到线框模型文件，正使用材质替换模拟线框");
-      }
 
       isWireframe = !isWireframe;
 

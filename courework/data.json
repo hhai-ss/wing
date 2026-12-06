@@ -6,6 +6,7 @@
       "icon": "🛋️",
       "desc": "切角底座 · 多边形编辑 · 镜像复制",
       "modelUrl": "models/sofa.glb",
+      "wireUrl": "models/sofa_wire.glb", 
       "sourceUrl": "file/沙发.max",
       "details": [
         {
@@ -21,6 +22,7 @@
       "icon": "🗄️",
       "desc": "样条线 · 轮廓挤出 · 2.5维调整",
       "modelUrl": "models/衣柜.glb",
+      "wireUrl": "models/衣柜_wire.glb",
       "sourceUrl": "file/衣柜.max",
       "details": [
         {
@@ -78,6 +80,7 @@
       "icon": "🏠",
       "desc": "矩形拼接 · 附加 · 材质上色",
       "modelUrl": "models/房子.glb",
+      "wireUrl": "models/房子_wire.glb",
       "sourceUrl": "file/房子.max",
       "details": []
     },
@@ -87,6 +90,7 @@
       "icon": "🪑",
       "desc": "多边形建模",
       "modelUrl": "models/北欧小圆凳.glb",
+      "wireUrl": "models/北欧小圆凳_wire.glb",
       "sourceUrl": "file/北欧小圆凳.max",
       "details": []
     },
@@ -96,6 +100,7 @@
       "icon": "🪵",
       "desc": "多边形建模",
       "modelUrl": "models/小圆桌.glb",
+      "wireUrl": "models/小圆桌_wire.glb",
       "sourceUrl": "file/小圆桌.max",
       "details": []
     },
@@ -105,6 +110,7 @@
       "icon": "🔩",
       "desc": "六边形柱体 · 掏空 · 涡轮平滑",
       "modelUrl": "models/卡线螺丝.glb",
+      "wireUrl": "models/卡线螺丝_wire.glb",
       "sourceUrl": "file/卡线笨蛋螺丝.max",
       "details": [
         {
@@ -120,6 +126,7 @@
       "icon": "🪹",
       "desc": "样条线 · 路径变形",
       "modelUrl": "models/鸟巢.glb",
+      "wireUrl": "models/鸟巢_wire.glb",
       "sourceUrl": "file/鸟巢.max",
       "details": [
         {

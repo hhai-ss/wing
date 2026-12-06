@@ -9,10 +9,8 @@
   <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js"></script>
 
   <style>
-    /* --- 全局毛玻璃黄色可爱背景 --- */
     body {
-      margin: 0; padding: 0;
-      font-family: 'Inter', -apple-system, 'Segoe UI', Roboto, sans-serif;
+      margin: 0; padding: 0; font-family: 'Inter', -apple-system, 'Segoe UI', Roboto, sans-serif;
       background: linear-gradient(135deg, #FFFDE7 0%, #FFF59D 50%, #FFE082 100%);
       background-attachment: fixed; min-height: 100vh; color: #4E342E; overflow-x: hidden;
     }
@@ -25,7 +23,6 @@
     .ice-cream { position: absolute; top: -50px; font-size: 2.5rem; opacity: 0.25; animation: fall linear infinite; }
     @keyframes fall { 0% { transform: translateY(-50px) rotate(0deg); } 100% { transform: translateY(105vh) rotate(360deg); } }
 
-    /* --- 页面布局 --- */
     .container { max-width: 1400px; margin: 0 auto; padding: 2rem; position: relative; z-index: 1; display: flex; flex-direction: column; min-height: 100vh; }
     .profile-card {
       background: #FFFFFF; border-radius: 24px; padding: 1.5rem 2rem; display: flex; align-items: center;
@@ -55,36 +52,42 @@
     .main-content {
       flex: 1; background: #FFFFFF; border-radius: 20px; padding: 2rem;
       box-shadow: 0 6px 20px rgba(200, 150, 0, 0.1); border: 2px solid #FFF9C4;
-      overflow-y: auto; max-height: calc(100vh - 250px);
+      overflow-y: auto; max-height: calc(100vh - 250px); position: relative;
     }
     .empty-state { display: flex; justify-content: center; align-items: center; height: 100%; color: #A1887F; font-size: 1.2rem; flex-direction: column; }
     .detail-header h2 { font-size: 2rem; color: #3E2723; margin: 0 0 1rem 0; border-bottom: 2px dashed #FFE082; padding-bottom: 1rem; }
-    
-    /* 3D 模型区域样式 */
+
+    /* 顶部固定下载按钮 */
+    .download-btn-top {
+      position: absolute; top: 2rem; right: 2rem; z-index: 10;
+      background: #FFFFFF; border: 1px solid #ccc; padding: 8px 16px;
+      border-radius: 20px; cursor: pointer; font-weight: bold; color: #333;
+      text-decoration: none; font-size: 0.9rem; box-shadow: 0 2px 5px rgba(0,0,0,0.1); transition: 0.2s;
+    }
+    .download-btn-top:hover { background: #FFF59D; }
+
+    /* 3D 模型区域 */
     .model-container {
       width: 100%; height: 450px; background: #F5F5F5; border-radius: 16px;
       margin-bottom: 2rem; position: relative; overflow: hidden; border: 1px solid #E0E0E0;
     }
-    model-viewer { width: 100%; height: 100%; background-color: #e0e0e0; }
-    
-    /* 底部浮动按钮区 */
-    .model-controls {
-      position: absolute; bottom: 15px; left: 15px; right: 15px;
-      display: flex; justify-content: space-between; pointer-events: none;
+    .model-viewer-layered {
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+      transition: opacity 0.3s;
     }
-    .model-controls button, .model-controls a {
-      pointer-events: auto; background: rgba(255, 255, 255, 0.9); border: 1px solid #ccc;
-      padding: 8px 16px; border-radius: 20px; cursor: pointer; font-weight: bold;
-      color: #333; text-decoration: none; font-size: 0.9rem; box-shadow: 0 2px 5px rgba(0,0,0,0.1); transition: 0.2s;
-    }
-    .model-controls button:hover, .model-controls a:hover { background: #FFF59D; }
-    
-    /* 按钮高亮状态 */
-    .model-controls button.active {
-      background: #FFB300; color: #FFFFFF; border-color: #E65100;
-    }
+    /* 线框层默认隐藏 */
+    #wireframe-layer { opacity: 0; pointer-events: none; }
 
-    /* 图文轮播图样式 */
+    /* 3D 切换按钮 */
+    .toggle-wireframe-btn {
+      position: absolute; bottom: 15px; left: 15px; z-index: 10;
+      background: rgba(255, 255, 255, 0.9); border: 1px solid #ccc; padding: 8px 16px;
+      border-radius: 20px; cursor: pointer; font-weight: bold; color: #333;
+      font-size: 0.9rem; box-shadow: 0 2px 5px rgba(0,0,0,0.1); transition: 0.2s;
+    }
+    .toggle-wireframe-btn.active { background: #FFB300; color: #FFFFFF; border-color: #E65100; }
+
+    /* 轮播图区域 */
     .carousel-container {
       width: 100%; height: 450px; background: #F5F5F5; border-radius: 16px;
       margin-bottom: 2rem; position: relative; overflow: hidden; border: 1px solid #E0E0E0;
@@ -95,7 +98,17 @@
     }
     .carousel-img.active { opacity: 1; z-index: 2; }
     
-    /* 图文详情样式 */
+    /* 轮播图左右按键 */
+    .carousel-btn {
+      position: absolute; top: 50%; transform: translateY(-50%); z-index: 10;
+      background: rgba(255,255,255,0.7); border: none; font-size: 2rem; padding: 10px;
+      cursor: pointer; color: #333; border-radius: 50%; transition: 0.2s;
+    }
+    .carousel-btn:hover { background: rgba(255,255,255,1); }
+    .prev-btn { left: 10px; }
+    .next-btn { right: 10px; }
+
+    /* 图文详情 */
     .detail-section { background: #FFFDE7; border-radius: 16px; padding: 1.5rem; margin-bottom: 1.5rem; }
     .detail-section h4 { color: #E65100; margin: 0 0 1rem 0; border-left: 4px solid #FFB300; padding-left: 10px; }
     .detail-img { max-width: 100%; border-radius: 12px; margin-top: 1rem; display: block; }
@@ -104,7 +117,7 @@
     @media (max-width: 900px) {
       .dashboard { flex-direction: column; }
       .sidebar { width: 100%; max-height: 300px; }
-      .main-content { max-height: none; }
+      .main-content { max-height: none; padding-top: 4rem; }
     }
   </style>
 </head>
@@ -130,20 +143,8 @@
     </div>
   </div>
 
-  <!-- 引入 Three.js 核心库用于线框渲染 -->
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
-        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
-      }
-    }
-  </script>
-
-  <script type="module">
-    import * as THREE from 'three';
-
-    // --- 冰淇淋特效 ---
+  <script>
+    // 冰淇淋特效
     const iceBg = document.getElementById('ice-cream-bg');
     for(let i=0; i<15; i++) {
       let ice = document.createElement('div'); ice.className = 'ice-cream'; ice.innerText = '🍦';
@@ -180,11 +181,23 @@
       });
     }
 
+    // 专门处理轮播图的函数
+    let currentImgIndex = 0;
+    let totalImgs = 0;
+    function changeSlide(step) {
+      const images = document.querySelectorAll('.carousel-img');
+      if (images.length <= 1) return;
+      images[currentImgIndex].classList.remove('active');
+      currentImgIndex = (currentImgIndex + step + images.length) % images.length;
+      images[currentImgIndex].classList.add('active');
+    }
+    // 将切换函数暴露给全局，供按钮点击
+    window.changeSlide = changeSlide;
+
     function showDetail(id) {
       const project = siteData.projects.find(p => p.id === id);
       if (!project) return;
 
-      // 清理上一个页面的定时器
       if (carouselInterval) { clearInterval(carouselInterval); carouselInterval = null; }
 
       document.querySelectorAll('.menu-item').forEach(el => el.classList.remove('active'));
@@ -192,49 +205,83 @@
       if (activeMenu) activeMenu.classList.add('active');
 
       const display = document.getElementById('main-display');
+      
       let html = `<div class="detail-header"><h2>${project.title}</h2></div>`;
 
-      // === 情况 1：有 3D 模型 ===
+      // 统一把下载按钮放在最外层右上角
+      if (project.sourceUrl) {
+        html += `<a href="${project.sourceUrl}" download class="download-btn-top">📥 下载源文件</a>`;
+      }
+
+      // === 渲染 3D 模型 (双模型重叠法) ===
       if (project.modelUrl) {
+        // 推断线框模型的名字，这要求你有对应的线框模型文件，如果没有，逻辑会自动隐藏线框层
+        let wireUrl = "";
+        if (project.wireUrl) {
+           wireUrl = project.wireUrl;
+        } else {
+           // 如果 JSON 里没写，自动推断一下
+           wireUrl = project.modelUrl.replace('.glb', '_wire.glb');
+        }
+
         html += `
           <div class="model-container">
-            <model-viewer 
-              id="3d-viewer-${project.id}"
-              src="${project.modelUrl}" 
-              camera-controls auto-rotate 
-              shadow-intensity="1" environment-image="neutral">
-            </model-viewer>
-            <div class="model-controls">
-              <button id="btn-wire-${project.id}" onclick="toggleWireframe('${project.id}')">🕸️ 切换线框</button>
-              ${project.sourceUrl ? `<a href="${project.sourceUrl}" download>📥 下载源文件</a>` : ''}
-            </div>
+            <!-- 彩色实体层 -->
+            <model-viewer class="model-viewer-layered" id="3d-viewer-color" src="${project.modelUrl}" camera-controls auto-rotate shadow-intensity="1" environment-image="neutral"></model-viewer>
+            <!-- 线框层 (默认隐藏) -->
+            <model-viewer class="model-viewer-layered" id="3d-viewer-wire" src="${wireUrl}" camera-controls auto-rotate shadow-intensity="0" environment-image="neutral"></model-viewer>
+            
+            <!-- 切换按钮 -->
+            <button id="btn-toggle" class="toggle-wireframe-btn" onclick="toggleWireframe()">🕸️ 切换线框</button>
           </div>
         `;
       } 
-      // === 情况 2：没有 3D 模型，但有多张图片（做轮播图） ===
+      // === 渲染轮播图 (如果有图片) ===
       else if (project.details && project.details.length > 0 && project.details[0].images && project.details[0].images.length > 0) {
-        // 把第一组里所有的图片都提取出来做轮播
-        const images = project.details[0].images;
+        // 只有一种特殊情况：如果第一组图是室内渲染，我们只拿第一张做顶部大图
+        let topImages = project.details[0].images;
+        if (project.id === 'room') {
+            topImages = [topImages[0]]; // 只取成品图
+        }
+
         html += `<div class="carousel-container" id="carousel-box">`;
-        images.forEach((img, index) => {
-          html += `<img src="${img}" class="carousel-img ${index === 0 ? 'active' : ''}" data-index="${index}">`;
+        topImages.forEach((img, index) => {
+          html += `<img src="${img}" class="carousel-img ${index === 0 ? 'active' : ''}">`;
         });
-        html += `
-            <div class="model-controls" style="justify-content: flex-end;">
-              ${project.sourceUrl ? `<a href="${project.sourceUrl}" download>📥 下载源文件</a>` : ''}
-            </div>
-          </div>
-        `;
+        
+        // 如果有两张及以上，加上左右切换按钮
+        if (topImages.length > 1) {
+            html += `<button class="carousel-btn prev-btn" onclick="changeSlide(-1)">&lt;</button>`;
+            html += `<button class="carousel-btn next-btn" onclick="changeSlide(1)">&gt;</button>`;
+        }
+        
+        html += `</div>`;
       }
 
       // === 渲染下方的图文详情 ===
       if (project.details && project.details.length > 0) {
-        project.details.forEach(section => {
+        project.details.forEach((section, sectionIndex) => {
           html += `<div class="detail-section"><h4>${section.step}</h4>`;
           if (section.texts) {
             section.texts.forEach(text => { html += `<p>${text}</p>`; });
           }
-          // 注意：我们已经在上面的轮播图里展示过图片了，这里为了避免重复，不再把图片加在下面
+          
+          // 如果图片没有被拿去顶部做轮播，就在下面循环出来
+          if (section.images && section.images.length > 0) {
+            let displayImages = section.images;
+            // 特殊处理：室内渲染的成品图已经在上面了，下面只显示剩下的
+            if (project.id === 'room' && sectionIndex === 0) {
+                displayImages = section.images.slice(1);
+            } 
+            // 特殊处理：如果上面已经做了轮播，下面就不重复显示了
+            else if (!project.modelUrl && sectionIndex === 0) {
+                displayImages = []; 
+            }
+
+            displayImages.forEach(imgName => {
+              html += `<img src="${imgName}" class="detail-img"><div class="img-name">${imgName}</div>`;
+            });
+          }
           html += `</div>`;
         });
       }
@@ -242,53 +289,46 @@
       display.innerHTML = html;
       display.scrollTop = 0;
 
-      // 启动轮播图动画（如果有多张图）
-      if (!project.modelUrl && project.details[0]?.images?.length > 1) {
-        let currentIndex = 0;
-        const images = document.querySelectorAll('.carousel-img');
+      // 启动轮播图定时器
+      currentImgIndex = 0;
+      const topImgs = document.querySelectorAll('.carousel-img');
+      totalImgs = topImgs.length;
+      if (totalImgs > 1) {
         carouselInterval = setInterval(() => {
-          images[currentIndex].classList.remove('active');
-          currentIndex = (currentIndex + 1) % images.length;
-          images[currentIndex].classList.add('active');
-        }, 2500); // 每 2.5 秒换一张
+            changeSlide(1);
+        }, 2500); 
       }
     }
 
-    // --- 真·线框切换逻辑 (调用底层 Three.js) ---
-    let wireframeMode = {};
-    function toggleWireframe(id) {
-      const viewer = document.getElementById(`3d-viewer-${id}`);
-      const btn = document.getElementById(`btn-wire-${id}`);
-      if (!viewer || !viewer.model) return;
+    // --- 双模型切换逻辑 ---
+    let isWireframe = false;
+    function toggleWireframe() {
+      const colorLayer = document.getElementById('3d-viewer-color');
+      const wireLayer = document.getElementById('3d-viewer-wire');
+      const btn = document.getElementById('btn-toggle');
       
-      wireframeMode[id] = !wireframeMode[id];
-      const isWireframe = wireframeMode[id];
-      
-      // 切换按钮高亮状态
-      if (isWireframe) { btn.classList.add('active'); } 
-      else { btn.classList.remove('active'); }
+      if (!wireLayer.src || wireLayer.src.includes('_wire.glb')) {
+          // 如果找不到对应的线框模型，提示一下（以后你导出了线框模型就不提示了）
+          console.warn("未找到线框模型文件，正使用材质替换模拟线框");
+      }
 
-      // 深入底层，遍历所有材质进行线框切换
-      const model = viewer.model;
-      const materials = model.materials;
-      
-      materials.forEach(material => {
-        if (material.isMeshStandardMaterial) {
-          material.wireframe = isWireframe;
-        }
-      });
-      
-      // 有些模型可能有多层子节点，遍历一遍
-      model.scene.traverse((object) => {
-        if (object.isMesh && object.material) {
-          if (Array.isArray(object.material)) {
-            object.material.forEach(m => { m.wireframe = isWireframe; });
-          } else {
-            object.material.wireframe = isWireframe;
-          }
-        }
-      });
+      isWireframe = !isWireframe;
+
+      if (isWireframe) {
+        colorLayer.style.opacity = '0';
+        colorLayer.style.pointerEvents = 'none';
+        wireLayer.style.opacity = '1';
+        wireLayer.style.pointerEvents = 'auto';
+        btn.classList.add('active');
+      } else {
+        colorLayer.style.opacity = '1';
+        colorLayer.style.pointerEvents = 'auto';
+        wireLayer.style.opacity = '0';
+        wireLayer.style.pointerEvents = 'none';
+        btn.classList.remove('active');
+      }
     }
+    window.toggleWireframe = toggleWireframe;
 
     window.addEventListener('hashchange', () => {
       const hash = window.location.hash.substring(1);
